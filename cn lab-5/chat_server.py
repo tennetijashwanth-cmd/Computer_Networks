@@ -2,32 +2,34 @@ import socket
 
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-host = '127.0.0.1'
-port = 12345
-
-server.bind((host, port))
+server.bind(('127.0.0.1', 12346))
 server.listen(1)
 
-print("Echo Server is waiting for connection...")
+print("Chat Server is waiting...")
 
 conn, addr = server.accept()
-print("Connected by:", addr)
+
+print("Client connected:", addr)
 
 while True:
-    data = conn.recv(1024)
+    msg = conn.recv(1024).decode()
 
-    if not data:
+    if not msg:
         break
 
-    message = data.decode()
-    print("Client:", message)
+    print("Client:", msg)
 
-    conn.sendall(data)
+    if msg.lower() == "exit":
+        break
 
-    if message.lower() == "exit":
+    reply = input("Server: ")
+
+    conn.sendall(reply.encode())
+
+    if reply.lower() == "exit":
         break
 
 conn.close()
 server.close()
 
-print("Server closed.")
+print("Chat Server closed.")
